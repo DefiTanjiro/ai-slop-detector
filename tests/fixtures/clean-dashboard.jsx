@@ -2,7 +2,7 @@ import { Download } from "lucide-react";
 
 export default function Billing() {
   return (
-    <main className="min-h-screen bg-neutral-50 p-8">
+    <main className="min-h-dvh bg-neutral-50 p-8">
       <h1 className="text-2xl font-medium text-neutral-900">October 2026</h1>
       <section className="mt-6 grid grid-cols-3 gap-4">
         <div className="rounded-xl bg-white p-6">

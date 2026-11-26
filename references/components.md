@@ -44,6 +44,18 @@ These earn their place because they change what the user can do or understand.
 - **Drag to confirm:** only for high-stakes, irreversible actions, with a keyboard alternative.
 - **Live data with a pause:** a live chart or feed has a pause control and a clear "live" state
   that is actually live.
+- **Inputs with a stable error row:** space for the error message is reserved, so the form does
+  not jump. A field is flagged only after the user leaves it and clears the moment it is fixed.
+- **Password fields:** reveal toggle and a strength meter weighted by length, not by symbol rules.
+- **OTP input:** one slot per digit, paste fills all slots, SMS autofill on mobile.
+- **Toast stack:** newest on top, stacked when idle, spread on hover or focus, swipe to dismiss,
+  status that morphs in place (sending, sent, failed).
+- **Exiting overlays:** a dialog or menu animating out is made `inert` so it stops catching
+  clicks meant for the page underneath.
+- **Sortable lists:** drag handle, keyboard reordering, position announced to screen readers,
+  undo after a drop.
+- **Virtualized tables:** thousands of rows stay smooth; sticky header, sortable columns, column
+  resize, minimal motion.
 
 ## 3. Effect components: the watchlist
 
@@ -60,7 +72,7 @@ true, and even then once per page.
 | Glitch text | The product is about glitches, security incidents or retro computing |
 | Matrix-style glyph rain | Never as decoration. Glyph art made from the product's own material can work as the one moment |
 | Magnetic buttons, cursor followers | A creative portfolio where the cursor is part of the work |
-| Hover spotlight on cards | Never on a grid of cards. Possibly on one showcase object |
+| Hover spotlight on cards | Never on a grid of cards. Possibly on one featured object |
 | Morphing blobs and orbs | Never as decoration (#12, #49) |
 | 3D tilt on hover | A single physical product shot, not cards |
 | Liquid or gooey menus and toggles | A playful brand that commits to it everywhere, not one widget |
@@ -75,3 +87,41 @@ Rule of thumb: if the effect would look the same on a competitor's site, it is d
 - A slop logo (gradient tile, sparkle, glossy orb, emoji) gets redrawn flat: the wordmark
   alone, or a simple glyph from the product's idea.
 - Never rename the product, even when the name contains "AI".
+
+## 5. AI-native components
+
+Chat, agent and copilot surfaces have their own replacements. See `ai-interfaces.md`.
+
+## 6. Domain blocks worth getting right
+
+Patterns from fintech and Web3 products, where generic components fail most visibly.
+
+- **Wallet or balance card:** account switcher, balance with a privacy toggle that masks digits,
+  change with its period, copy-address with "Copied" feedback, primary actions named for what
+  they do (Send, Receive, Swap).
+- **Swap or transfer:** source and destination selectors (chain and token), the quote with rate,
+  fees, slippage and estimated time, a flip control, and a review step before signing.
+- **Order book and price charts:** bids and asks in tabular figures, spread shown, depth bars in
+  the same column they measure, last price line, crosshair readout. Red and green carry a
+  second cue (sign, arrow, position) for color-blind users.
+- **Prediction or market cards:** outcome, probability as a number, volume and close date; buy
+  and sell modes in a ticket with the cost and the payout before confirming.
+- **Availability and scheduling:** per-day toggles, time ranges that add and remove, copy hours
+  to other days, time zone always visible.
+- **File upload:** a queue with per-file progress, retry and removal; accepted types and size
+  limit stated before the user picks a file.
+
+## 7. More effects for the watchlist
+
+Motion libraries ship these alongside their functional components. Treat them as #123 unless
+the condition holds.
+
+| Effect | Acceptable when |
+| --- | --- |
+| Metallic, chrome or shimmering buttons | A brand whose material is metal or jewellery |
+| Shader, mesh-gradient or grain backgrounds | The product is about graphics, shaders or generative art (#152) |
+| Gooey or liquid popovers | A playful brand committed to it everywhere |
+| Chromatic sweep, scramble or shimmer text on headlines | Once, on one headline, with a reduced-motion fallback |
+| Cursor spotlight or glitch 404 pages | The brand's voice is genuinely that playful |
+| Iris or bloom menus | A creative tool where the menu is part of the play |
+| Cylinder or 3D carousels | Browsing physical objects (books, records) where depth means something |

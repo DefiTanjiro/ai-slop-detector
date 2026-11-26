@@ -115,3 +115,58 @@ PRDs, proposals, specs, release notes and status updates have their own slop.
 - Non-breaking spaces in `10 MB`, `⌘ K` and brand names that must not wrap.
 - `text-wrap: balance` on headings, `text-wrap: pretty` on paragraphs.
 - Tabular figures wherever numbers are compared.
+
+## 7. Editing someone's draft
+
+When the user hands over their own writing, the job is different from writing fresh. The goal
+is the same person, sounding clearer. Adapted from Peter Yang's no-ai-slop and aashaexo's
+soundshuman (both MIT), rewritten.
+
+**Two jobs.** *Edit* (default): return the edited draft and a short "What changed". *Detect*:
+name each pattern with the quoted line and a short fix, without rewriting, without a score,
+and without guessing whether AI wrote it. Named patterns are evidence the user can check;
+"this sounds AI-generated" is not.
+
+**Before editing:**
+
+- Find the core point. If you cannot, ask what the reader should think, feel or do.
+- Note the voice to keep: vocabulary, cadence, bluntness, humor, uncertainty, digressions,
+  level of polish. With a sample of the user's earlier writing, match its sentence lengths,
+  openings and punctuation instead of only deleting tells.
+- If audience or channel is unclear, ask one question: who is this for and where will it run?
+
+**While editing:**
+
+- **Minimum effective edit.** Fix tells, errors, repetition and tangles. Leave strong human
+  sentences alone; do not tidy every paragraph to the same shape.
+- **Never add facts.** No new numbers, names, dates, quotes, sources or claims. A vague claim
+  becomes specific only with a specific the user supplied. Otherwise ask, or write the plain
+  version.
+- **Portability test.** A sentence that could move unchanged to another company, person or
+  product is filler. Cut it or tie it to this subject.
+- **Show, don't label.** Remove lines that tell the reader something is important, surprising
+  or obvious (#175). Let the fact carry it.
+- **Protect the specific.** "Cut review time from 30 minutes to 8" never becomes "significantly
+  improved productivity".
+- **Verbs do the work.** "Made a decision" becomes "decided". "Has the ability to" becomes "can".
+- **Keep the edge.** Strong opinions, blunt words, real uncertainty ("I think", "maybe") and
+  asides stay when they belong to the writer.
+- **Register decides personality.** Posts, essays and opinion can carry stance and first person.
+  Technical, legal and reference text stays neutral and plain; that is the correct human voice
+  there.
+
+**Loop:** draft the edit, then ask two questions of it: what still reads as generated, and does
+the edit state any fact that was not in the source? Fix both, then deliver.
+
+**Embedded use.** When this skill runs as one step inside a larger task (a PR description, a
+commit message, a release note), run the loop silently and output only the final text.
+
+## 8. Shape tells in prose
+
+Beyond single phrases, generated text has a shape. The scanner measures two of these.
+
+- **Burstiness:** human sentence length varies a lot; generated text is metronomic. Mix a
+  four-word sentence with a thirty-word one.
+- **Paragraph uniformity:** generated paragraphs come out the same size (#57). Let length follow
+  the point.
+- **Repetition:** the same three-word phrases recur. Rephrase or cut the repeats.

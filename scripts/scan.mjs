@@ -2,9 +2,10 @@
 // ai-slop-detector scan: a static first pass over source and copy.
 // Usage: node scan.mjs <file-or-folder> [...more] [--json] [--min L|M|H]
 // It finds candidates, not verdicts. Read each hit in context before changing anything.
-// Ignore a line with "scan:ignore" in it, or a whole file with "scan:ignore-file".
+// Ignore a line with "scan:ignore" in it, a whole file with "scan:ignore-file",
+// or a whole folder by placing an empty ".scan-ignore" file in it.
 
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, extname, relative } from "node:path";
 
 const CODE = new Set([".html", ".htm", ".css", ".scss", ".js", ".jsx", ".ts", ".tsx", ".vue", ".svelte", ".astro"]);
@@ -27,7 +28,7 @@ const RULES = [
   { p: 110, s: "M", where: "markup", re: /font-mono[^"'`]*(text-(xs|\[1[01]px\])|uppercase|tracking)|(text-xs|uppercase|tracking-\w+)[^"'`]*font-mono/i, msg: "Monospace used as a label voice" },
   { p: 108, s: "L", where: "code", re: /text-(xs|sm)[^"'`]*tracking-(tight|tighter)|tracking-(tight|tighter)[^"'`]*text-(xs|sm)/i, msg: "Negative tracking on small text" },
   // Components
-  { p: 118, s: "H", where: "markup", re: /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u, msg: "Emoji in interface markup" },
+  { p: 118, s: "H", where: "markup", re: /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u, msg: "Emoji or symbol glyph used in markup (see #118, #146)" },
   { p: 22, s: "M", where: "markup", re: /<(Sparkles?|WandSparkles)\b|\bSparkles?Icon\b/, msg: "Sparkle icon" },
   { p: 23, s: "M", where: "markup", re: /<(Wand2?|MagicWand)\b/, msg: "Magic wand icon" },
   { p: 24, s: "M", where: "markup", re: /<(Brain|BrainCircuit|BrainCog)\b/, msg: "Brain icon" },
@@ -59,18 +60,71 @@ const RULES = [
   { p: 60, s: "M", where: "copy", re: /\bwhether you'?re an?\b/i, msg: "\"Whether you're a...\" opener" },
   { p: 63, s: "L", where: "copy", re: /here'?s the thing|the best part\?|the result\?|why does this matter\?|let'?s break it down|\bat its core\b/i, msg: "Stock transition" },
   { p: 69, s: "M", where: "copy", re: /in today'?s (digital|fast|ever|modern)|in an increasingly/i, msg: "Scene-setting opener" },
-  { p: 71, s: "M", where: "copy", re: /\b(delve[sd]?|delving|underscores?|underscored|pivotal|intricate|tapestry|realm)\b/i, msg: "Overused model word" },
+  { p: 71, s: "M", where: "copy", re: /\b(delve[sd]?|delving|underscores?|underscored|pivotal|intricate|intricacies|tapestry|realm|showcas(e|es|ed|ing)|garner(s|ed|ing)?|interplay|vibrant|meticulous(ly)?|groundbreaking|leverag(e|es|ed|ing)|synerg(y|ies)|transformative|paramount|multifaceted|myriad|cornerstone|empower(s|ed|ing)?|catalyst|nestled|bustling|renowned|invaluable|impactful|embark(s|ed|ing)?|unparalleled|ever-evolving)\b/i, msg: "Overused model word" },
   { p: 72, s: "M", where: "copy", re: /\b(unlock|unleash|elevate|revolutioni[sz]e|seamless(ly)?|robust|supercharge|effortless(ly)?|game[- ]chang(er|ing)|cutting[- ]edge|all[- ]in[- ]one)\b/i, msg: "Hype word" },
   { p: 77, s: "M", where: "copy", re: /,\s*(highlighting|underscoring|fostering|showcasing)\b/i, msg: "Fake-depth tail clause" },
   { p: 86, s: "M", where: "copy", re: /\b(lowkey|no cap|kinda|ngl)\b/i, msg: "Forced slang" },
   { p: 87, s: "H", where: "copy", re: /\bI used to think\b/i, msg: "Confession opener: is it true?" },
   { p: 88, s: "M", where: "copy", re: /\beveryone (is|'s) (doing|getting) .{1,30} wrong\b/i, msg: "Contrarian hook" },
   { p: 56, s: "L", where: "copy", re: /\b[A-Z][a-z]{2,12}\.\s+[A-Z][a-z]{2,12}\.\s+[A-Z][a-z]{2,12}\./, msg: "Triplet fragments" },
+  // v3: craft and surface
+  { p: 141, s: "M", where: "code", re: /\bborder-l-(2|4|8|\[\d+px\])[^"'`]*\brounded|\brounded[^"'`]*\bborder-l-(2|4|8|\[\d+px\])/, msg: "Side stripe on a rounded card" },
+  { p: 142, s: "M", where: "code", re: /shadow-\[-?\d+px_-?\d+px_0(px)?_|box-shadow:\s*-?[1-9]\d*px\s+-?[1-9]\d*px\s+0(px)?\s/, msg: "Hard offset block shadow" },
+  { p: 145, s: "M", where: "code", re: /\b(Impact|Arial Black)\b/, msg: "System display face" },
+  { p: 152, s: "M", where: "code", re: /\b(MeshGradient|ShaderBackground|ShaderGradient|mesh-gradient)\b/, msg: "Shader or mesh-gradient background" },
+  { p: 153, s: "M", where: "code", re: /feTurbulence|loose-sketch/, msg: "Grain or sketch-style SVG" },
+  { p: null, ref: "quality-floor", s: "L", where: "code", re: /\bh-screen\b|\b100vh\b/, msg: "Use dvh instead of vh for full-height layouts" },
+  // v3: data, AI interfaces
+  { p: 156, s: "L", where: "copy", re: /\b1 (members|items|users|results|days|files|projects|messages|comments|seats)\b/, msg: "Broken plural" },
+  { p: 159, s: "M", where: "markup", re: />\s*Thinking(\.\.\.|…)\s*</, msg: "Bare \"Thinking...\" state" },
+  { p: 163, s: "H", where: "copy", re: /\d{1,3}\s?% (confident|confidence)|confidence:?\s*\d{1,3}\s?%/i, msg: "Invented confidence percentage?" },
+  { p: 164, s: "L", where: "markup", re: />\s*(Tell me more|Explain further|Learn more about this)\s*</i, msg: "Generic follow-up chip" },
+  { p: 168, s: "M", where: "markup", re: /<(Bot|BotIcon|BotMessageSquare|Robot|RobotIcon)\b/, msg: "Robot avatar for the AI" },
+  // v3: writing mechanics
+  { p: 169, s: "M", where: "copy", re: /\b(serves as|stands as|boasts)\b/i, msg: "Copula avoidance" },
+  { p: 170, s: "M", where: "copy", re: /\bthe (decision|data|market|culture) (emerged|tells us|rewards|shifted)\b/i, msg: "False agency" },
+  { p: 172, s: "M", where: "copy", re: /\bThe (best part|catch|kicker|twist|result|real magic|secret|truth|key)\s*:\s+[a-z]/, msg: "Colon reveal" },
+  { p: 173, s: "M", where: "copy", re: /\b(what most people (miss|get wrong|don'?t realize)|here'?s what nobody tells you|the part (everyone|most people) (misses|skips))\b/i, msg: "Faux-insight setup" },
+  { p: 174, s: "M", where: "copy", re: /\b(stands as a testament|a testament to|marks a pivotal|pivotal moment|plays a (vital|crucial|key|pivotal) role|solidif(y|ies) its position)\b/i, msg: "Importance puffery" },
+  { p: 175, s: "M", where: "copy", re: /\b(this matters more than it sounds|the key (point|takeaway) is|as you can see|this distinction matters|it'?s important to (note|remember) that)\b/i, msg: "Interpretive metadiscourse" },
+  { p: 176, s: "M", where: "copy", re: /\bNot an? [\w-]+\.\s+Not an? [\w-]+\./, msg: "Negative listing" },
+  { p: 178, s: "H", where: "copy", re: /\b(I hope this helps|Certainly!|Of course!|let me know if you)/i, msg: "Chatbot artifact" },
+  { p: 179, s: "H", where: "copy", re: /\b(as of my (last|knowledge)|based on (the )?available information|it is (widely )?believed that|while specific details are limited)\b/i, msg: "Cutoff disclaimer or gap-filling" },
+  { p: 180, s: "M", where: "copy", re: /\b(great question|you'?re absolutely right)\b/i, msg: "Sycophancy" },
+  { p: 181, s: "M", where: "copy", re: /\b(let'?s think (this through|step by step)|let me think)\b/i, msg: "Reasoning scaffolding" },
+  { p: 183, s: "M", where: "copy", re: /\b(let'?s (dive|delve) in(to)?|let'?s explore|in this (article|post|guide),? (we|I)'?(ll| will)|without further ado)\b/i, msg: "Signposting" },
+  { p: 184, s: "L", where: "copy", re: /\b(could potentially|might possibly|may potentially)\b/i, msg: "Hedge stack" },
+  { p: 185, s: "L", where: "copy", re: /\b(in order to|due to the fact that|at this point in time|it'?s worth noting that)\b/i, msg: "Filler phrase" },
+  { p: 190, s: "M", where: "copy", re: /\b(the future (looks|is) bright|exciting times ahead|the possibilities are endless)\b/i, msg: "Generic positive ending" },
 ];
+
+// Tier-2 vocabulary: each word is fine alone; two or more distinct ones in a file is a pattern.
+// Tiers adapted from aashaexo/soundshuman (MIT), itself drawing on brandonwise/humanizer.
+const TIER2 = /\b(additionally|furthermore|moreover|notably|consequently|subsequently|accordingly|nonetheless|comprehensive|holistic(ally)?|paradigm|utiliz(e|es|ed|ing)|facilitat(e|es|ed|ing)|nuanced|encompass(es|ing)?|streamlin(e|es|ed|ing)|spearhead(s|ing)?|bolster(s|ing)?|poised|harness(es|ed|ing)?|reimagine[sd]?|proactive|endeavou?r|crucial|actionable)\b/gi;
+
+const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+const cv = (a) => { const m = mean(a); return m ? Math.sqrt(mean(a.map((x) => (x - m) ** 2))) / m : 0; };
+
+// Shape of prose (#57, #58): generated text is metronomic and evenly chunked.
+function proseShape(text) {
+  const paras = [];
+  let fenced = false, cur = [];
+  for (const line of text.split("\n")) {
+    if (/^\s*(```|~~~)/.test(line)) { fenced = !fenced; continue; }
+    const t = line.trim();
+    const prose = !fenced && t && !/^(#|[-*+]\s|\d+[.)]\s|\||>|<|!\[|---)/.test(t);
+    if (prose) cur.push(t); else if (cur.length) { paras.push(cur.join(" ")); cur = []; }
+  }
+  if (cur.length) paras.push(cur.join(" "));
+  const sentences = paras.flatMap((p) => p.split(/(?<=[.!?])["')\]]*\s+(?=[A-Z0-9"“‘(])/)).map((x) => x.split(/\s+/).filter(Boolean).length).filter((n) => n > 2);
+  const paraWords = paras.map((p) => p.split(/\s+/).length).filter((n) => n > 12);
+  return { sentences, paraWords };
+}
 
 function walk(target, out) {
   const st = statSync(target);
   if (st.isDirectory()) {
+    if (existsSync(join(target, ".scan-ignore"))) return out;
     for (const name of readdirSync(target)) {
       if (SKIP_DIRS.has(name) || name.startsWith(".")) continue;
       walk(join(target, name), out);
@@ -106,10 +160,19 @@ function scanFile(file) {
       const m = line.match(rule.re);
       if (!m) continue;
       if (rule.check && !rule.check(m[0])) continue;
-      hits.push({ file, line: i + 1, pattern: rule.p, severity: rule.s, message: rule.msg, match: m[0].trim().slice(0, 60) });
+      hits.push({ file, line: i + 1, pattern: rule.p, ref: rule.ref, severity: rule.s, message: rule.msg, match: m[0].trim().slice(0, 60) });
     }
     if (line.includes("\u2014")) dashes.push(i + 1);
   });
+  if (isCopy || MARKUP.has(ext)) {
+    const found = new Set((text.match(TIER2) || []).map((w) => w.toLowerCase()));
+    if (found.size >= 2) hits.push({ file, line: 1, pattern: 71, severity: "L", message: `Dense formal transitions: ${[...found].slice(0, 6).join(", ")}`, match: [...found][0] });
+  }
+  if (isCopy) {
+    const { sentences, paraWords } = proseShape(text);
+    if (sentences.length >= 10 && cv(sentences) < 0.3) hits.push({ file, line: 1, pattern: 58, severity: "L", message: `Metronomic rhythm: ${sentences.length} sentences, length variation ${cv(sentences).toFixed(2)} (human prose is usually above 0.4)`, match: "rhythm" });
+    if (paraWords.length >= 5 && cv(paraWords) < 0.2) hits.push({ file, line: 1, pattern: 57, severity: "L", message: `Paragraphs all about the same length (${paraWords.length} paragraphs, variation ${cv(paraWords).toFixed(2)})`, match: "paragraphs" });
+  }
   // #73: flag em dashes only when they are a habit, three or more per file.
   if (dashes.length >= 3) {
     hits.push({ file, line: dashes[0], pattern: 73, severity: "M", message: `${dashes.length} em dashes (lines ${dashes.slice(0, 8).join(", ")}${dashes.length > 8 ? ", ..." : ""})`, match: "\u2014" });
@@ -135,7 +198,7 @@ if (json) {
 } else {
   const cwd = process.cwd();
   for (const h of hits) {
-    const ref = h.pattern ? `#${h.pattern}` : "tokens";
+    const ref = h.pattern ? `#${h.pattern}` : h.ref || "tokens";
     console.log(`${relative(cwd, h.file)}:${h.line}  ${ref} ${h.severity}  ${h.message}  "${h.match}"`);
   }
   const count = (s) => hits.filter((h) => h.severity === s).length;

@@ -70,3 +70,27 @@ pressed and focus increase contrast rather than reduce it.
 ## Motion
 
 - `prefers-reduced-motion` respected. No `transition: all`. See motion.md.
+
+## Browser surfaces
+
+Theme the parts the browser draws: `::selection`, `caret-color`, scrollbars (`scrollbar-color`),
+focus rings, `text-underline-offset`, and `font-variant-numeric: tabular-nums` in data. Left at
+defaults, they belong to no design (#150).
+
+## Layout safety
+
+- `h-dvh` or `100dvh` instead of `h-screen` or `100vh` on mobile.
+- Fixed and sticky elements respect `safe-area-inset-*`.
+- A fixed z-index scale.
+- Destructive or irreversible actions use a proper alert dialog or an undo window.
+
+## Fonts
+
+- `font-display: swap`, so text never stays invisible while fonts load.
+- `font-synthesis: none` where real bold and italic files exist, so the browser never fakes them.
+
+## Shareable pages
+
+Every public page has a title, a meta description, a canonical URL, and Open Graph and Twitter
+cards with an absolute image URL. A link preview with no image or a default title is the first
+thing anyone sees of the product.

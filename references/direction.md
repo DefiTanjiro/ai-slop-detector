@@ -19,6 +19,25 @@ List eight to twelve things that belong to this product and to no competitor. Lo
 
 The idea and the visual come from this list, not from the category.
 
+## 0. Read what exists first
+
+Before inventing a direction, look for one: a `DESIGN.md`, `PRODUCT.md` or brand guide in the
+repo, design tokens, a theme file, the live site. If the user points at a public site as the
+brand source, extract its system from evidence, not impression: record each value with its
+role, source and how often it recurs, and keep only values that are measured or repeat. A
+color seen once is not a brand color.
+
+When the user approves a direction, offer to save it as `DESIGN.md` at the project root
+(product, character, world, moment, signature, tokens, principle) so every later session
+builds from the same decisions instead of drifting back to defaults.
+
+## 1b. A thin brief
+
+When the brief is one line and the inventory comes up empty, ask before building. Ask every
+question you can answer now in one round, numbered, each with your recommended answer, worded
+so "yes" accepts it. Three to five questions at most: audience, the one job, real brand assets,
+real proof (numbers, customers), tone. Look up facts yourself; ask only for decisions.
+
 ## 2. The five lines
 
 **Product.** What it does and for whom, in one plain sentence.
@@ -90,6 +109,13 @@ For a post, article, cover letter, README or product doc, write four lines first
 - **Proof:** the real facts, numbers and examples you have. Nothing outside this list gets
   stated as fact.
 - **Voice:** two or three words for the register, matched to the author and the channel.
+
+## 7b. Divergent options
+
+When the user wants to choose a direction, offer two or three that differ on a named axis
+(layout, density, personality, motion, interaction model), not three tints of one idea. State
+each option's axis in a phrase. Each one meets the full quality floor; divergence is not a
+license for sloppy work.
 
 ## 8. Show it, then wait
 

@@ -155,3 +155,16 @@ color of the secondary or muted text role, fixed 8-10px gap to the label.
 Curves: enter and exit `cubic-bezier(0.22, 1, 0.36, 1)`; on-screen movement
 `cubic-bezier(0.77, 0, 0.175, 1)`; drawers `cubic-bezier(0.32, 0.72, 0, 1)`. Never
 `ease-in` for interface motion. Rise distance 6-12px. Press scale 0.97-0.98.
+
+## Craft values (added in v3)
+
+| Detail | Value |
+| --- | --- |
+| Image outline | 1px, `oklch(0 0 0 / 0.1)` on light, `oklch(1 0 0 / 0.1)` on dark |
+| Hit area | 44 x 44 touch, 40 x 40 dense desktop; extend small controls with a pseudo-element |
+| Icon stroke | 1.5px beside 400-weight text, 2px beside 600 |
+| Borders | Semi-transparent text color (8-12%), so they work on any surface |
+| Shadows | One light source for the whole product, layered, tinted neutral, never pure black, sized by elevation |
+| z-index | A fixed scale (base, dropdown, sticky, overlay, modal, toast); no arbitrary values |
+| Viewport height | `100dvh`, not `100vh` |
+| Display tracking floor | Never tighter than -0.04em |

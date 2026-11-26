@@ -2,8 +2,8 @@
 
 <!-- scan:ignore-file: this file quotes tells as examples -->
 
-Numbered for citation. Numbers 1-100 are stable from v1; 101-140 were added in v2. Never
-renumber: audits and issues refer to these numbers.
+Numbered for citation. Numbers 1-100 are stable from v1, 101-140 were added in v2 and 141-190
+in v3. Never renumber: audits and issues refer to these numbers.
 
 **Severity**
 
@@ -45,6 +45,10 @@ replacement product, because "use X instead" lists become the next wave of tells
 24. Interface copy (124-130)
 25. Motion and code tells (131-135)
 26. Structure and substance (136-140)
+27. Craft and surface (141-154)
+28. Data and resilience (155-158)
+29. AI interfaces (159-168)
+30. Writing mechanics (169-190)
 
 ---
 
@@ -341,3 +345,92 @@ fix wholesale, and it became the most recognizable generated look of 2025-2026.
 | 138 | Distinctive first screen, then stock blocks | M | Carry the direction into pricing, FAQ and footer |
 | 139 | Missing states: empty, error, loading, focus, disabled | M | Every list, form and control designed in every state |
 | 140 | Generic row of four KPI cards on top of every page | M | Only the figures this view answers. Often each figure leads its own panel |
+
+---
+
+## 27. Craft and surface
+
+| # | Pattern | Sev | Instead |
+| --- | --- | --- | --- |
+| 141 | A colored stripe down one side of a rounded card or callout | M | A full border, a tint, or a leading icon or label |
+| 142 | Hard offset block shadow (`4px 4px 0`) outside a world that is truly neobrutalist | M | One depth system: tone steps, or a small soft shadow with an offset |
+| 143 | Hero-metric template as the page structure: giant number, small label, supporting stats | M | Lead with what the product does; a number earns the hero only if it is the product's real proof |
+| 144 | A modal for a task that needs no interruption or protected focus | L | Inline editing, a popover, a side sheet or a new page (app-screens.md) |
+| 145 | A system face (Arial Black, Impact, the platform sans) as the display voice | M | A chosen, self-hosted display face that fits the character |
+| 146 | Unicode glyphs or text symbols standing in for icons (✓ ★ ⚡ ➜) | M | One drawn icon set with consistent stroke |
+| 147 | Parent and child with the same radius; corners that do not nest | L | Outer radius = inner radius + padding |
+| 148 | Mixed icon sets, stroke heavier or lighter than the text beside it, filled icons everywhere | L | One set; 1.5px stroke beside 400 text, 2px beside 600; fill only for the active state |
+| 149 | Grey text on a colored surface | L | A darker shade of the surface color for secondary text |
+| 150 | Browser defaults left untouched: selection, caret, scrollbars, focus ring, underline offset | L | Theme each from the palette. The cheapest sign that a page was built, not assembled |
+| 151 | Light or dark theme picked by category ("dev tools are dark") | L | Pick from the use scene: who, where, under what light |
+| 152 | Shader, mesh-gradient or animated grain background as the hero | M | The gradient wash in new clothes. Flat ground, a real product view or one real image |
+| 153 | Sketch-style SVG scenes, doodle illustrations, `feTurbulence` grain | M | Real illustration or none. Crisp geometry and diagrams are fine |
+| 154 | A circle or polygon mask approximating an organic shape (a person, a product) | L | A real cut-out or alpha matte, or no mask |
+
+**Detect:** `border-l-4` with `rounded`, `shadow-[4px_4px_0`, `Impact`, `Arial Black`, `MeshGradient`, `ShaderBackground`, `feTurbulence`.
+
+## 28. Data and resilience
+
+| # | Pattern | Sev | Instead |
+| --- | --- | --- | --- |
+| 155 | Demo data chosen to fit: short names, every field filled, small round counts | M | Design against the worst realistic case (stress-test.md) |
+| 156 | Broken plurals and counts: "1 members", "0 result(s)" | L | `Intl.PluralRules`; a real empty state for zero |
+| 157 | Layout jumps as data loads or streams in | M | Reserve space; skeletons shaped like the content; stable surfaces |
+| 158 | Truncation with no way to read the full value | L | Tooltip, expand, or a detail view |
+
+## 29. AI interfaces
+
+| # | Pattern | Sev | Instead |
+| --- | --- | --- | --- |
+| 159 | "Thinking..." spinner with no step, no elapsed time, no stop | M | The current step by name, a timer, a stop control (ai-interfaces.md) |
+| 160 | Typing dots or shimmer that never resolve into a result or an error | M | A failed state with the reason and retry |
+| 161 | AI edits written straight into text, code or data with no diff, preview or undo | H | A reviewable diff with accept and reject, and undo after |
+| 162 | Answers with no sources when sources were used; citations that lead nowhere | H | Inline numbered sources that open the real page |
+| 163 | Invented confidence percentages ("92% confident") | H | A plain word tied to evidence: "High: matched 12 of 12 records" |
+| 164 | Generic follow-up chips: "Tell me more", "Explain further" | L | Two or three follow-ups specific to the answer |
+| 165 | Tool permission with only allow or deny, and no scope | M | Allow once, always for this resource, deny; show the exact command |
+| 166 | Agent work with no visible plan or per-task status | M | A task list with a count and running, failed and done states |
+| 167 | Auto-scroll that drags the reader to the live edge while they read | M | Follow the live edge until the reader scrolls up; offer "jump to latest" |
+| 168 | A glowing orb, robot avatar or sparkle mascot as the face of the AI | M | The product's own mark, or no avatar; tell sides apart by layout |
+
+**Detect:** `Thinking...`, `<Bot`, `RobotIcon`, `% confident`, `Tell me more`.
+
+## 30. Writing mechanics
+
+Most writing tells are about one sentence. These are about how a model builds sentences when
+it has nothing specific to say. A single instance means little; look for clusters.
+
+| # | Pattern | Sev | Instead |
+| --- | --- | --- | --- |
+| 169 | Copula avoidance: "serves as", "stands as", "boasts", "features" in place of "is" and "has" | M | "Is" and "has" |
+| 170 | False agency: "the decision emerged", "the data tells us", "the market rewards" | M | Name who did it, or use "you" |
+| 171 | Lazy extremes: everyone, nobody, always, never doing vague work | L | The specific group or the real frequency |
+| 172 | Colon reveal: "The best part: it learns." "The catch: it's slow." | M | A plain sentence |
+| 173 | Faux-insight setup: "What most people miss", "Here's what nobody tells you" | M | Make the claim; let it stand on its own |
+| 174 | Importance puffery: "marks a pivotal moment", "stands as a testament", "plays a vital role" | M | The fact; let the reader judge its weight |
+| 175 | Interpretive metadiscourse: "This matters more than it sounds", "The key point is", "As you can see" | M | Cut it, or show why with a fact |
+| 176 | Negative listing: "Not a tool. Not a framework. A philosophy." | M | Say what it is |
+| 177 | Aphorism or fake-profound kicker: "Symmetry is the language of trust." | M | Delete it and end on the last concrete sentence |
+| 178 | Chatbot artifacts left in content: "I hope this helps", "Certainly!", "Let me know if" | H | Delete |
+| 179 | Cutoff disclaimers and gap-filling: "based on available information", "likely grew up in" | H | Say what is not known, or cut. Never dress a guess as fact |
+| 180 | Sycophancy: "Great question!", "You're absolutely right" | M | Answer |
+| 181 | Reasoning scaffolding left in the deliverable: "Let's think step by step", "Step 1: consider" | M | Keep the conclusion and the evidence |
+| 182 | Acknowledgment loop: restating the question before answering | L | Answer |
+| 183 | Signposting: "Let's dive in", "In this article we'll explore", "Without further ado" | M | Do the thing instead of announcing it |
+| 184 | Hedge stacks and adverb piles: "could potentially", "just", "truly", "really", "fundamentally" | L | Keep one hedge when uncertainty is real; cut the rest |
+| 185 | Filler phrases: "in order to", "due to the fact that", "it's worth noting that" | L | "To", "because", or nothing |
+| 186 | Synonym cycling: the same subject renamed every sentence ("the tool... the platform... the solution") | L | Repeat the clearest word |
+| 187 | Excessive structure: headers over two-sentence sections, bullets that should be prose, Title Case Headings | L | Prose where it reads better; sentence case |
+| 188 | Diff-anchored docs: "this was added to replace the previous approach" outside a changelog | L | Describe the thing as it is |
+| 189 | Wh-cleft and narrator openers: "What makes this hard is...", "People tend to..." | L | Lead with the subject; put the reader in the scene |
+| 190 | Generic positive ending: "The future looks bright", "exciting times ahead" | M | End on a concrete point or next step |
+
+**Detect:** `serves as`, `stands as a testament`, `pivotal moment`, `I hope this helps`,
+`Great question`, `let's dive in`, `in order to`, `due to the fact`, colon reveals after
+"The best part", "The catch", "The result".
+
+**Do not flag** (false positives): polished grammar, mixed registers, formal vocabulary in
+general, one "however", one em dash, one short emphatic sentence, quoted or discussed
+phrases. **Preserve** signs of a real writer: specific hard-to-invent detail, mixed feelings,
+dated references, self-corrections, uneven rhythm.
+

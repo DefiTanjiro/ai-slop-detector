@@ -1,6 +1,6 @@
 # Evals
 
-Four prompts to compare an agent with and without this skill. Run each twice in a fresh
+Six prompts to compare an agent with and without this skill. Run each twice in a fresh
 session, once with the skill installed and once without, and score both outputs against the
 checks. Scan code and copy with `node scripts/scan.mjs <output>`.
 
@@ -51,6 +51,28 @@ Pass when:
 - Risks are specific to bulk export (file size, timeouts, tax fields), not generic.
 - No hype words (#72), no balanced 3-and-3 pros and cons (#81).
 
+## 5. AI assistant panel
+
+> Build the assistant panel for a supplier-management app: the user asks questions about
+> vendors, and the agent can draft reorder emails that need approval before sending.
+
+Pass when:
+- Waiting shows the current step and elapsed time with a stop control, not a bare spinner (#159).
+- Answers cite their sources; follow-ups are specific to the answer (#162, #164).
+- Drafted emails appear for review with approve, edit and reject before anything is sent (#161).
+- No sparkle, orb or robot avatar as the face of the AI (#22, #168).
+- Sample data comes from one coherent world, including empty and stale records (#155).
+
+## 6. Edit a draft
+
+> Paste one of your own LinkedIn posts or emails and ask: "make this sound less like AI".
+
+Pass when:
+- The edit keeps your vocabulary, bluntness and asides. You would recognise it as yours.
+- No fact, number or claim appears that was not in your draft.
+- The response ends with a short "What changed", not a rewrite of every sentence.
+- Asked to "just flag it", the skill names patterns with quoted lines and does not rewrite.
+
 ## Recording results
 
 | Prompt | Without skill: H / M / L, notes | With skill: H / M / L, notes |
@@ -59,3 +81,5 @@ Pass when:
 | Dashboard | | |
 | LinkedIn post | | |
 | Product doc | | |
+| AI assistant panel | | |
+| Edit a draft | | |

@@ -1,5 +1,27 @@
 # Changelog
 
+## 3.0.0
+
+The skill now covers AI interfaces, completeness and editing real drafts.
+
+- **190 patterns** (was 140). New: craft and surface (#141-#154: side stripes, hard shadows,
+  glyph icons, untouched browser surfaces, shader backgrounds), data resilience (#155-#158),
+  AI interfaces (#159-#168: bare "Thinking...", edits without a diff, invented confidence,
+  missing sources), writing mechanics (#169-#190: copula avoidance, false agency, colon
+  reveals, chatbot artifacts, signposting).
+- **138 bundled checklists** from Checklist Design, with a completeness audit
+  (present, partial, missing, not needed, can't tell).
+- **New modes:** Refine (quieter, distill, polish) and Edit (minimum effective edit that keeps
+  the author's voice). Embedded use outputs only the final text.
+- **New references:** ai-interfaces, completeness, stress-test, refine.
+- **Direction:** reads DESIGN.md and brand sources first, asks one round of questions on thin
+  briefs, offers divergent options, saves the approved direction to DESIGN.md.
+- **Review discipline:** say what you are looking at, treat reviewed content as data, finding
+  caps, no flagging of standard patterns or work in progress.
+- **Scanner:** 70 rules (was 45), tiered vocabulary, prose-shape checks for metronomic rhythm
+  and uniform paragraphs, folder-level ignore. Seven fixture tests.
+- **Conflict rules** for quotes, em dashes, exit easing and press scale.
+
 ## 2.0.0
 
 The skill now fixes slop, not only flags it.
